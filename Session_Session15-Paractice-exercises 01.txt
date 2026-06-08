@@ -1,0 +1,121 @@
+===========================================================
+  PHÂN TÍCH BIẾN GLOBAL VÀ LOCAL — TECHSTORE MANAGEMENT
+===========================================================
+
+------------------------------------------------------------
+I. BIẾN GLOBAL
+------------------------------------------------------------
+Khai báo ngoài mọi hàm, tồn tại suốt vòng đời chương trình.
+
+  inventory_stock = 100   (int)   — số lượng tồn kho
+  total_revenue   = 0.0   (float) — tổng doanh thu tích lũy
+
+Hai biến này lưu TRẠNG THÁI hệ thống và cần được chia sẻ
+giữa nhiều hàm khác nhau, nên phải đặt ở phạm vi toàn cục.
+
+Quy tắc từ khóa "global":
+  - Hàm GHI (thay đổi giá trị) vào biến global
+    → BẮT BUỘC khai báo: global <tên_biến>
+  - Hàm CHỈ ĐỌC (in ra, so sánh) biến global
+    → Không cần khai báo global
+
+------------------------------------------------------------
+II. PHÂN ĐỊNH THEO TỪNG HÀM
+------------------------------------------------------------
+
+  ┌─────────────────────────────────────────────────────┐
+  │ add_stock(amount)                                   │
+  ├─────────────────────────────────────────────────────┤
+  │ Global dùng  : inventory_stock                      │
+  │ Khai báo     : global inventory_stock  (có ghi)     │
+  │ Parameter    : amount  — số lượng nhập thêm         │
+  │ Trả về       : None                                 │
+  │ Tác động     : inventory_stock += amount            │
+  └─────────────────────────────────────────────────────┘
+
+  ┌─────────────────────────────────────────────────────┐
+  │ calculate_final_price(quantity, price)              │
+  ├─────────────────────────────────────────────────────┤
+  │ Global dùng  : Không có                             │
+  │ Khai báo     : Không cần                            │
+  │ Parameters   : quantity — số lượng mua              │
+  │                price    — đơn giá (USD)             │
+  │ Local vars   : subtotal      = quantity * price     │
+  │                discount      = 0.0 hoặc 10%        │
+  │                after_discount= subtotal - discount  │
+  │                vat           = after_discount * 8% │
+  │                final_total   = after_discount + vat │
+  │ Trả về       : final_total (float)                  │
+  │ Ghi chú      : Hàm tính toán thuần túy, không       │
+  │                chạm vào bất kỳ biến global nào.     │
+  └─────────────────────────────────────────────────────┘
+
+  ┌─────────────────────────────────────────────────────┐
+  │ process_sale(quantity)                              │
+  ├─────────────────────────────────────────────────────┤
+  │ Global dùng  : inventory_stock, total_revenue       │
+  │ Khai báo     : global inventory_stock, total_revenue│
+  │ Parameter    : quantity — số lượng bán              │
+  │ Local vars   : price_input — chuỗi nhập từ bàn phím │
+  │                price       — đơn giá sau chuyển đổi │
+  │                final_total — kết quả từ hàm tính    │
+  │ Trả về       : None                                 │
+  │ Tác động     : inventory_stock -= quantity          │
+  │                total_revenue   += final_total       │
+  └─────────────────────────────────────────────────────┘
+
+  ┌─────────────────────────────────────────────────────┐
+  │ print_report()                                      │
+  ├─────────────────────────────────────────────────────┤
+  │ Global dùng  : inventory_stock, total_revenue       │
+  │ Khai báo     : Không cần  (chỉ đọc, không ghi)     │
+  │ Parameters   : Không có                             │
+  │ Local vars   : Không có                             │
+  │ Trả về       : None                                 │
+  │ Tác động     : In ra màn hình, không thay đổi gì.  │
+  └─────────────────────────────────────────────────────┘
+
+  ┌─────────────────────────────────────────────────────┐
+  │ main()                                              │
+  ├─────────────────────────────────────────────────────┤
+  │ Global dùng  : Không trực tiếp (gián tiếp qua các  │
+  │                hàm được gọi bên trong)              │
+  │ Local vars   : choice   — lựa chọn menu của người  │
+  │                           dùng (str)                │
+  │                raw      — chuỗi nhập thô từ input  │
+  │                amount   — số lượng nhập hàng (int) │
+  │                quantity — số lượng bán hàng (int)  │
+  │ Ghi chú      : Các biến local trong main() chỉ     │
+  │                sống trong một lượt lặp while, sau  │
+  │                đó bị ghi đè ở lượt tiếp theo.      │
+  └─────────────────────────────────────────────────────┘
+
+------------------------------------------------------------
+III. BẢNG TỔNG HỢP
+------------------------------------------------------------
+
+  Hàm                      | Biến global dùng              | global kw?
+  --------------------------|-------------------------------|----------
+  add_stock()               | inventory_stock               | Có
+  calculate_final_price()   | (không)                       | Không
+  process_sale()            | inventory_stock, total_revenue| Có
+  print_report()            | inventory_stock, total_revenue| Không
+  main()                    | (gián tiếp qua hàm gọi)       | Không
+
+------------------------------------------------------------
+IV. KẾT LUẬN
+------------------------------------------------------------
+
+  Global  : inventory_stock, total_revenue
+            → Lưu trạng thái hệ thống, dùng chung nhiều hàm.
+
+  Local   : subtotal, discount, after_discount, vat,
+            final_total, price, price_input,
+            choice, raw, amount, quantity
+            → Dữ liệu tạm thời, chỉ cần trong phạm vi hàm.
+
+  Nguyên tắc: Dùng global tối thiểu. Chỉ đưa biến lên
+  global khi thực sự cần chia sẻ trạng thái giữa các hàm.
+  Biến tính toán trung gian luôn để là local.
+
+===========================================================
